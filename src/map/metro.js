@@ -1,4 +1,5 @@
 import {stations,routes} from './data.js'
+import {storageKey,seedKey,exportSave as exportShared,pickSave} from '../save.js'
 
 export function initMetro(){
 const get=id=>document.getElementById(id)
@@ -50,6 +51,11 @@ function servingLines(s){
  })
 }
 const globe='<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.7" ry="10"/><path d="M2 12h20M4 6.5Q12 10 20 6.5M4 17.5Q12 14 20 17.5"/></svg>'
+get('home').onclick=event=>{
+ event.preventDefault()
+ if(parent!==window)parent.location.hash='home'
+ else location.href=import.meta.env.BASE_URL+'#home'
+}
 get('usj').innerHTML=globe
 get('usj').onclick=()=>show(byId.get('USJ'))
 const plane='<path fill="currentColor" d="M21 3c-1-1-3-.2-4 1L12 9 3 7 1 9l8 4-4 5-3-.4-1 1.5 4 1.5L7 24l1.4-1.4-.5-3.3 5-4 4 8 2-2-2-9 5-5c1-1 1-3-1-4Z"/>'
@@ -273,8 +279,6 @@ function positionStation(){
  focusAt(selected.x,selected.y,Math.max(1.25,scale),y/view.clientHeight)
 }
 const heart='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C10 19 2 13.5 2 7.9A5.4 5.4 0 0 1 12 5a5.4 5.4 0 0 1 10 2.9C22 13.5 14 19 12 21Z"/></svg>'
-const storageKey='osaka.metro.favorites.v1'
-const seedKey='osaka.metro.trip.dec2026'
 let favorites=new Set()
 let filterDay=''
 let temporary=false
@@ -330,7 +334,7 @@ function openFavorites(){
  panel.scrollTop=0
  get('close').onclick=closePanel
  get('exportSave').onclick=exportSave
- get('importSave').onclick=()=>get('importFile').click()
+ get('importSave').onclick=importSave
  panel.querySelectorAll('[data-day]').forEach(button=>{
   button.onclick=()=>{filterDay=button.dataset.day;openFavorites()}
  })
@@ -342,33 +346,16 @@ function saveFavorites(){
  try{localStorage.setItem(storageKey,JSON.stringify([...favorites]));localStorage.setItem(seedKey,'1');temporary=false}catch{temporary=true}
 }
 function exportSave(){
- const data={app:'osaka-talk-card-2026',version:1,exportedAt:new Date().toISOString(),favorites:[...favorites]}
- const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'})
- const a=document.createElement('a')
- a.href=URL.createObjectURL(blob)
- a.download='osaka-metro-save-'+new Date().toISOString().slice(0,10)+'.json'
- document.body.append(a);a.click();a.remove()
- setTimeout(()=>URL.revokeObjectURL(a.href),1000)
- const msg=get('ioMsg');if(msg)msg.textContent='已匯出 '+favorites.size+' 站'
+ const n=exportShared(favorites)
+ const msg=get('ioMsg');if(msg)msg.textContent='已匯出 '+n+' 站'
 }
-get('importFile').onchange=async e=>{
- const file=e.target.files[0]
- e.target.value=''
- if(!file)return
- try{
-  const data=JSON.parse(await file.text())
-  const ids=Array.isArray(data)?data:data.favorites
-  if(!Array.isArray(ids))throw new Error()
-  const valid=ids.filter(id=>byId.has(id))
-  favorites=new Set(valid)
-  saveFavorites()
+function importSave(){
+ pickSave(r=>{
+  if(r.ok){favorites=new Set(r.ids);temporary=false}
   paintHearts()
   openFavorites()
-  get('ioMsg').textContent='已匯入 '+valid.length+' 站'+(ids.length>valid.length?'（略過 '+(ids.length-valid.length)+' 筆無效資料）':'')
- }catch{
-  openFavorites()
-  get('ioMsg').textContent='匯入失敗：檔案格式不正確'
- }
+  get('ioMsg').textContent=r.ok?'已匯入 '+r.count+' 站'+(r.skipped?'（略過 '+r.skipped+' 筆無效資料）':''):'匯入失敗：檔案格式不正確'
+ },id=>byId.has(id))
 }
 readFavorites()
 paintHearts()
