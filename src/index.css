@@ -1,0 +1,81 @@
+
+*{box-sizing:border-box}
+body{margin:0;background:#faf8ef;color:#201e19;font:16px system-ui;overflow:hidden}
+button,input,a{color:inherit;font:inherit}
+button,a{cursor:pointer;font-weight:750;touch-action:manipulation}
+button,a,.box{border:2px solid #211e18;background:#fffdf6;border-radius:10px;box-shadow:2px 3px #211e18}
+button,a{min-height:43px;padding:6px 12px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:active,a:active{transform:translate(2px,2px);box-shadow:none}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;background:radial-gradient(#ddd9ce .85px,transparent 1px) 0 0/16px 16px}
+#view:active{cursor:grabbing}
+header,aside{position:fixed;left:50%;transform:translateX(-50%);width:min(94%,560px)}
+header{top:max(12px,env(safe-area-inset-top));z-index:2}
+.row{display:flex;align-items:center;gap:9px}
+#find{flex:1;min-width:0;padding:0 10px;height:48px;background:white}
+input{border:0;outline:0;width:100%;min-width:0;background:transparent}
+#find:focus-within{outline:3px solid #ffcf48}
+#results{max-height:55dvh;overflow:auto;margin-top:9px}
+#results:empty,aside:empty{display:none}
+#results button{display:flex;text-align:left;border:0;box-shadow:none;width:100%;justify-content:space-between;border-bottom:1px solid #ddd;padding:11px}
+#results button:hover,#results button:focus{background:#ffedb7}
+small{font-size:13px;font-weight:500;color:#514d45}
+nav{position:fixed;right:14px;bottom:max(22px,env(safe-area-inset-bottom));display:grid;gap:9px}
+nav button{font-size:23px;width:44px;padding:0}
+aside{bottom:max(16px,env(safe-area-inset-bottom));padding:16px;max-height:48dvh;overflow:auto}
+aside:not(:empty){animation:up .18s ease-out}
+@keyframes up{from{translate:0 40px;opacity:0}}
+@media(prefers-reduced-motion:reduce){aside:not(:empty){animation:none}}
+aside:not(:empty)~nav{display:none}
+#close{float:right;font-size:21px}
+ruby{font-size:clamp(23px,6vw,34px);font-weight:850;line-height:1.5}
+rt{font-size:14px}
+#speak,#legend{background:#ffda62}
+#speak{margin-left:auto}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0;font-size:14px;font-weight:bold}
+.chips span{border-left:7px solid var(--line);padding:4px 7px;background:#f1eee4}
+#hint{position:fixed;bottom:20px;left:12px;font-size:12px;padding:6px 10px;background:#fffdf6ed;border-radius:8px;pointer-events:none}
+text{paint-order:stroke;stroke:#faf8ef;stroke-width:4;stroke-linejoin:round;font:bold 16px system-ui;fill:#201e19}
+.station{cursor:pointer}
+.station:focus circle,.station:hover circle{fill:#ffda62}
+#saved,#favorite{background:#ffd5dc;position:relative;padding:0;width:44px}
+.heart{width:24px;height:24px;stroke:#251b1d;stroke-width:1.9;fill:none}
+#saved .heart,[aria-pressed=true] .heart{fill:#ed4667}
+#saved span{position:absolute;right:-6px;top:-7px;font:bold 12px system-ui;background:#221d18;color:white;min-width:19px;border-radius:12px;padding:2px 4px}
+#favorite{float:right;margin-right:9px}
+aside{overscroll-behavior:contain}
+aside h2{font-size:20px;margin:6px 0 18px}
+.savedRow{width:100%;text-align:left;justify-content:space-between;gap:8px;border:0;border-top:1px dashed #aaa297;background:transparent;border-radius:0;box-shadow:none;padding:12px 2px}
+.savedRow small{display:block;overflow-wrap:anywhere}
+.savedRow:hover{background:#fff1bc}
+#returnList{margin-top:10px;width:100%;background:#ffe8ed}
+@media(max-width:370px){aside .row{flex-wrap:wrap}aside .row small{width:100%}}
+@media(max-height:410px){nav{grid-template-columns:repeat(2,44px)}}
+#airport{background:#bdeaff}#airport svg{width:25px;height:25px}.airportNote{font-size:14px;line-height:1.6;margin-bottom:10px}
+@media(max-height:480px){nav{grid-template-columns:repeat(2,44px)}}
+#usj{background:#d2c6ff}
+.days{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}
+.days button{font-size:clamp(11px,3.3vw,14px);padding:2px;box-shadow:1px 2px}
+.days [aria-pressed=true]{background:#ffda62}
+.tripLabel:not(:empty){margin-top:8px;font-weight:bold;font-size:14px}
+aside:has(.days){max-height:68dvh}
+@media(max-height:535px){nav{grid-template-columns:repeat(2,44px)}}
+#tripControls{margin-top:10px;display:flex;align-items:center;gap:6px}
+#results:not(:empty)+#tripControls{display:none}
+#tripControls button{font-size:14px;padding:0 9px;white-space:nowrap}
+#tripControls button[aria-pressed=true],.tripName rect{background:#cc356c;fill:#cc356c;color:white}
+#periods{display:flex;flex:1;gap:4px;min-width:0}
+#periods[hidden]{display:none}
+#periods button{flex:1;min-width:0;padding:0;font-size:13px;box-shadow:1px 2px}
+#periods small{display:block;font-size:10px;color:inherit}
+#periods button{flex-direction:column;line-height:1.2}
+@media(max-width:420px){#mode[aria-pressed=true]{font-size:12px;padding:0 6px}}
+@media(max-width:355px){#tripControls{flex-wrap:wrap}#periods{flex-basis:100%}}
+.station.muted{opacity:.27;filter:grayscale(1)}
+.station.muted:hover,.station.muted:focus{opacity:.8}
+.tripName rect{stroke:#fffaf2;stroke-width:1.5}
+.tripName text{fill:white;stroke:none;font-size:19.2px;font-weight:800}
+#map.travel>path[stroke],#map.travel>g:not(.station){opacity:.48}
+#map.travel .station:not(.muted) .tripIcon{pointer-events:none}
+
+.saveIO{display:flex;gap:8px;margin:12px 0 4px}.saveIO button{flex:1;font-size:14px;background:#e6f4d8}
+#ioMsg:not(:empty){display:block;margin-top:4px}

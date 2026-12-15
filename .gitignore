@@ -1,0 +1,5 @@
+# 本機專案：本機文件（不進版控）
+localDocs/
+
+node_modules/
+dist/
