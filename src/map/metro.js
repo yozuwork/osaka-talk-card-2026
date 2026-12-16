@@ -1,5 +1,6 @@
+import { shared } from '../save.js'
 import {stations,routes} from './data.js'
-import {storageKey,seedKey,exportSave as exportShared,pickSave} from '../save.js'
+import {storageKey,seedKey,exportSave as exportShared,pickSave,savedWordsKey} from '../save.js'
 
 export function initMetro(){
 const get=id=>document.getElementById(id)
@@ -284,12 +285,12 @@ let filterDay=''
 let temporary=false
 function readFavorites(){
  try{
-  const ids=JSON.parse(localStorage.getItem(storageKey)||'[]')
+  const ids=JSON.parse(shared.getItem(storageKey)||'[]')
   favorites=new Set(Array.isArray(ids)?ids.filter(id=>byId.has(id)):[])
-  if(!localStorage.getItem(seedKey)){
+  if(!shared.getItem(seedKey)){
    favorites=new Set([...itinerary.keys(),...favorites])
-   localStorage.setItem(storageKey,JSON.stringify([...favorites]))
-   localStorage.setItem(seedKey,'1')
+   shared.setItem(storageKey,JSON.stringify([...favorites]))
+   shared.setItem(seedKey,'1')
   }
  }catch{
   if(!temporary)favorites=new Set([...itinerary.keys(),...favorites])
@@ -314,7 +315,7 @@ function toggleFavorite(){
  if(favorites.has(id))favorites.delete(id)
  else favorites.add(id)
  try{
-  localStorage.setItem(storageKey,JSON.stringify([...favorites]))
+  shared.setItem(storageKey,JSON.stringify([...favorites]))
   temporary=false
  }catch{temporary=true}
  paintHearts()
@@ -343,7 +344,7 @@ function openFavorites(){
  })
 }
 function saveFavorites(){
- try{localStorage.setItem(storageKey,JSON.stringify([...favorites]));localStorage.setItem(seedKey,'1');temporary=false}catch{temporary=true}
+ try{shared.setItem(storageKey,JSON.stringify([...favorites]));shared.setItem(seedKey,'1');temporary=false}catch{temporary=true}
 }
 function exportSave(){
  const n=exportShared(favorites)
@@ -375,7 +376,7 @@ function show(s,fromList=false){
  const tags=serving.map(l=>`<span style="--line:${l.color}">${number(l,l.stations.indexOf(s.id))}　${l.name}</span>`).join('')
  panel.innerHTML=`<button id="close" aria-label="關閉">×</button>
  <button id="favorite"></button><ruby lang="ja">${s.kanji}<rt>${s.kana}</rt></ruby><div>${s.romaji}</div>
- <div class="tripLabel">${tripLabel(s.id)}</div><div class="chips">${tags}</div><div class="row"><small>${serving.length>1?'站內轉乘 · '+serving.length+' 線':'所屬路線'}</small><button id="copy">複製站名</button><button id="speak">▶ 發音</button></div><small id="error"></small>`
+ <div class="tripLabel">${tripLabel(s.id)}</div><div class="chips">${tags}</div><div class="row"><small>${serving.length>1?'站內轉乘 · '+serving.length+' 線':'所屬路線'}</small><button id="wordstar" title="加入全站收藏單字"></button><button id="copy">複製站名</button><button id="speak">▶ 發音</button></div><small id="error"></small>`
  get('close').onclick=closePanel
  if(s.id==='KIX'){
   panel.insertAdjacentHTML('beforeend','<div class="airportNote">往大阪市區可搭南海電車到天下茶屋或難波，也可搭 JR 到天王寺。虛線僅示意轉乘方向。</div>')
@@ -386,6 +387,16 @@ function show(s,fromList=false){
  }
  paintHearts()
  get('favorite').onclick=toggleFavorite
+ // 全站「已收藏單字」：和單字卡共用同一份收藏
+ const star=get('wordstar')
+ const readWords=()=>{try{const a=JSON.parse(shared.getItem(savedWordsKey)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
+ const paintStar=()=>{const on=readWords().some(l=>l[1]===s.kanji);star.textContent=on?'★ 已收藏':'☆ 收藏';star.setAttribute('aria-pressed',on)}
+ paintStar()
+ star.onclick=()=>{
+  let a=readWords()
+  a=a.some(l=>l[1]===s.kanji)?a.filter(l=>l[1]!==s.kanji):[...a,['站名・'+s.kanji+'（'+s.romaji+'）',s.kanji,s.kana,servingLines(s).map(l=>number(l,l.stations.indexOf(s.id))).join(' / '),'地鐵站名']]
+  shared.setItem(savedWordsKey,JSON.stringify(a));paintStar()
+ }
  const copy=get('copy')
  copy.onclick=async()=>{
   try{await navigator.clipboard.writeText(s.kanji);copy.textContent='已複製'}

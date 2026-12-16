@@ -1,4 +1,3 @@
-import { createRoot } from 'react-dom/client'
-import MapApp from './MapApp.jsx'
+import { start } from '../GoogleGate.jsx'
 
-createRoot(document.getElementById('root')).render(<MapApp />)
+start(() => import('./MapApp.jsx'))

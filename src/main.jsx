@@ -1,4 +1,3 @@
-import { createRoot } from 'react-dom/client'
-import PocketApp from './pocket/PocketApp.jsx'
+import { start } from './GoogleGate.jsx'
 
-createRoot(document.getElementById('root')).render(<PocketApp />)
+start(() => import('./pocket/PocketApp.jsx'))

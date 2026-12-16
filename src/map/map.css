@@ -79,3 +79,5 @@ aside:has(.days){max-height:68dvh}
 
 .saveIO{display:flex;gap:8px;margin:12px 0 4px}.saveIO button{flex:1;font-size:14px;background:#e6f4d8}
 #ioMsg:not(:empty){display:block;margin-top:4px}
+#wordstar{min-width:44px;font-size:14px;margin-left:auto}
+#wordstar[aria-pressed=true]{background:#ffd357}
