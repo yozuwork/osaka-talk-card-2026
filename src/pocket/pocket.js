@@ -137,7 +137,7 @@ function notesPage(){
  const list=loadNotes()
  const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
  return ''+
-  (list.length?list.map((n,i)=>'<article class="memo'+(hasJa(n.text)?' hasja':'')+'" data-n="'+i+'"><div class="memohead"><time>'+fmt(n.t)+'</time><span class="acts"><button class="voice" data-memo="voice" title="播放日文" aria-label="播放日文">'+icon('M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14')+'</button><button class="star" data-memo="star" aria-pressed="'+isSaved(n.text)+'" title="收藏" aria-label="收藏">'+(isSaved(n.text)?'★':'☆')+'</button><button class="memodel danger" data-memo="del" aria-label="刪除">🗑</button></span></div><textarea class="memotext" rows="1" placeholder="輸入筆記…" aria-label="編輯筆記">'+esc(n.text)+'</textarea></article>').join(''):'<p class="empty">還沒有筆記，按右下角 ＋ 新增。</p>')+
+  (list.length?list.map((n,i)=>'<article class="memo'+(hasJa(n.text)?' hasja':'')+'" data-n="'+i+'"><div class="memohead"><time>'+fmt(n.t)+'</time><span class="acts"><button class="voice" data-memo="voice" title="播放日文" aria-label="播放日文">'+icon('M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q7 7 0 14')+'</button><button class="star" data-memo="star" aria-pressed="'+isSaved(n.text)+'" title="收藏" aria-label="收藏">'+(isSaved(n.text)?'★':'☆')+'</button><button class="memodel danger" data-memo="del" aria-label="刪除">🗑</button></span></div><input class="memotitle" placeholder="標題" aria-label="筆記標題" value="'+esc(n.title||'')+'"><textarea class="memotext" rows="1" placeholder="輸入筆記…" aria-label="編輯筆記">'+esc(n.text)+'</textarea></article>').join(''):'<p class="empty">還沒有筆記，按右下角 ＋ 新增。</p>')+
   '<button class="fab" data-memo="add" aria-label="新增筆記">＋</button><p role="status"></p>'
 }
 let savedFilter=''
@@ -389,7 +389,7 @@ function render(keep){
  const [id,page]=location.hash.slice(1).split('/')
  const step=Number(page)||0
  if(id==='settings'){
- main.innerHTML=pageHead('設定')+'<div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div><p role="status"></p></div>'
+ main.innerHTML=pageHead('設定')+(window.osakaLogout?'<button class="logout wide" data-logout>登出 Google 帳號</button>':'')+'<div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div><p role="status"></p></div>'
  }else if(id==='study'){
  main.innerHTML=studyPage()
  }else if(id==='notes'){
@@ -403,7 +403,7 @@ function render(keep){
  const picker=all.length?'<select class="srcfilter" aria-label="依分區篩選"><option value="">全部分區（'+all.length+'）</option>'+srcs.map(t=>'<option value="'+esc(t)+'"'+(t===savedFilter?' selected':'')+'>'+esc(t)+'（'+all.filter(l=>sourceOf(l)===t).length+'）</option>').join('')+'</select>':''
  main.innerHTML=pageHead('已收藏單字')+picker+studyBox(list)+(all.length?'<h2>共 '+list.length+' 張</h2>'+phraseList(list,true):'<p class="empty">還沒有收藏。在任何單字卡按 ☆ 就會收進這裡。</p>')+'<p role="status"></p>'
  }else if(!/^[0-9]$/.test(id)){
- main.innerHTML='<header><b>OSAKA</b><span class="dates">12.21 — 12.25</span></header><div class="titlerow"><h1>大阪 <mark>旅行日語</mark></h1><a class="savedlink" href="#saved">★ 已收藏單字<span>'+loadSaved().length+'</span></a></div><p class="subline"><span>12.21 — 12.25</span>大阪五日旅行・實用日語與行前資訊</p><a class="maplink" href="#map"><span class="mapicon">'+icon('M12 22s7-7.2 7-12.5a7 7 0 0 0-14 0C5 14.8 12 22 12 22ZM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z')+'</span><span class="maptext">站名地圖<small>大阪地鐵・路線・重點站</small></span><span class="mapgo">大阪地鐵 →</span></a><div id="scenes"></div>'+group('交通與住宿',[0,1,2,3],'#ff947f')+group('在大阪玩',[4,9,5,6,7],'#89dbb8')+'<button data-id="8" class="quick">'+icon(cards[8][3])+'回國搭機<span>→</span></button><div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div><p role="status"></p></div>'
+ main.innerHTML='<header><b>OSAKA</b><span class="dates">12.21 — 12.25</span></header><div class="titlerow"><h1>大阪 <mark>旅行日語</mark></h1><a class="savedlink" href="#saved">★ 已收藏單字<span>'+loadSaved().length+'</span></a></div><p class="subline"><span>12.21 — 12.25</span>大阪五日旅行・實用日語與行前資訊</p><a class="maplink" href="#map"><span class="mapicon">'+icon('M12 22s7-7.2 7-12.5a7 7 0 0 0-14 0C5 14.8 12 22 12 22ZM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z')+'</span><span class="maptext">站名地圖<small>大阪地鐵・路線・重點站</small></span><span class="mapgo">大阪地鐵 →</span></a><div id="scenes"></div>'+group('交通與住宿',[0,1,2,3],'#ff947f')+group('在大阪玩',[4,9,5,6,7],'#89dbb8')+'<button data-id="8" class="quick">'+icon(cards[8][3])+'回國搭機<span>→</span></button><div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div>'+(window.osakaLogout?'<button class="logout wide" data-logout style="margin:12px 0 0">登出 Google 帳號</button>':'')+'<p role="status"></p></div>'
  }else{
  const card=cards[id]
  main.innerHTML=pageHead(card[0],'<button data-act="toggle" class="edbtn" aria-pressed="'+editing+'">'+(editing?'✓ 完成':'✎ 編輯')+'</button>')+categoryPage(id,step)+'<p role="status"></p>'
@@ -417,15 +417,18 @@ main.onpointerdown=startDrag
 // 筆記：點一下直接編輯，輸入即自動儲存
 const fitMemo=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'}
 main.addEventListener('input',e=>{
- const t=e.target;if(!t.matches('.memotext'))return
+ const t=e.target
+ if(t.matches('.memotitle')){const a=loadNotes(),i=Number(t.closest('.memo').dataset.n);if(a[i]){a[i].title=t.value;storeNotes(a)}return}
+ if(!t.matches('.memotext'))return
  fitMemo(t)
  t.closest('.memo').classList.toggle('hasja',hasJa(t.value))
  const a=loadNotes(),i=Number(t.closest('.memo').dataset.n)
  if(a[i]){a[i].text=t.value;storeNotes(a)}
 })
 main.addEventListener('focusout',e=>{
- const t=e.target;if(!t.matches?.('.memotext'))return
- if(!t.value.trim()){const a=loadNotes();a.splice(Number(t.closest('.memo').dataset.n),1);storeNotes(a);render(true)}
+ const t=e.target;if(!t.matches?.('.memotext,.memotitle'))return
+ const memo=t.closest('.memo');if(e.relatedTarget&&memo.contains(e.relatedTarget))return
+ if(!memo.querySelector('.memotext').value.trim()&&!memo.querySelector('.memotitle').value.trim()){const a=loadNotes();a.splice(Number(t.closest('.memo').dataset.n),1);storeNotes(a);render(true)}
  else notice('已儲存')
 })
 main.addEventListener('submit',e=>{
@@ -447,8 +450,10 @@ sidebar.innerHTML='<a class="brand" href="#home"><span class="logo">'+ic(cards[0
  [['home','首頁','M3 11l9-8 9 8M5 9v12h5v-6h4v6h5V9'],['map','站名地圖',cards[2][3]],['scenes','情境會話','M4 5h16v11H9l-5 4Z M8 10h8'],['study','單字卡','M3 5h18v14H3ZM7 14l3-4 3 3 2-2 2 3'],['9','日本菜單',cards[4][3]],['saved','我的收藏','M12 3l2.7 5.6 6.1.8-4.4 4.3 1 6.1L12 17l-5.4 2.8 1-6.1-4.4-4.3 6.1-.8Z']]
   .map(([k,t,d])=>'<a href="#'+k+'" data-side="'+k+'">'+ic(d)+'<span>'+t+'</span>'+(k==='saved'?'<b class="badge"></b>':'')+'</a>').join('')+'<hr>'+
  [['notes','隨手記','M5 3h10l4 4v14H5ZM14 3v5h5M8 12h8M8 16h6'],['settings','設定','M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 10h.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.6 1Z']]
-  .map(([k,t,d])=>'<a href="#'+k+'" data-side="'+k+'">'+ic(d)+'<span>'+t+'</span></a>').join('')
+  .map(([k,t,d])=>'<a href="#'+k+'" data-side="'+k+'">'+ic(d)+'<span>'+t+'</span></a>').join('')+
+ (window.osakaLogout?'<button class="logout" data-logout>'+ic('M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10')+'<span>登出</span></button>':'')
 document.body.append(sidebar)
+document.addEventListener('click',e=>{if(e.target.closest('[data-logout]')&&confirm('確定要登出嗎？'))window.osakaLogout()})
 sidebar.addEventListener('click',e=>{
  const a=e.target.closest('a');if(!a)return
  if(a.dataset.side==='study'){e.preventDefault();return startStudy(false)}
@@ -475,7 +480,7 @@ main.onclick=event=>{
  if(!button)return
  if(button.dataset.memo==='add'){
   storeNotes([{t:Date.now(),text:''},...loadNotes()]);render()
-  main.querySelector('.memotext')?.focus();return
+  main.querySelector('.memotitle')?.focus();return
  }
  if(button.dataset.memo==='voice'){
   const text=button.closest('.memo').querySelector('.memotext').value.trim()
@@ -488,7 +493,7 @@ main.onclick=event=>{
  if(button.dataset.memo==='star'){
   const text=button.closest('.memo').querySelector('.memotext').value.trim();if(!text)return
   let a=loadSaved();const on=!a.some(l=>l[1]===text)
-  a=on?[...a,['隨手記',text,'','','隨手記']]:a.filter(l=>l[1]!==text);storeSaved(a);updateTabbar()
+  a=on?[...a,[button.closest('.memo').querySelector('.memotitle').value.trim()||'隨手記',text,'','','隨手記']]:a.filter(l=>l[1]!==text);storeSaved(a);updateTabbar()
   button.setAttribute('aria-pressed',on);button.textContent=on?'★':'☆'
   return notice(on?'已收藏':'已取消收藏')
  }

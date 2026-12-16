@@ -206,3 +206,13 @@ mark{box-shadow:2px 2px}
  [role=status]:not(:empty){bottom:40px;left:calc(50% + 124px)}
  .list,.line{max-width:none}
 }
+.memotitle{display:block;width:100%;margin-top:2px;padding:4px 6px;font:800 18px system-ui;color:inherit;background:transparent;border:1.5px dashed transparent;border-radius:6px}
+.memotitle::placeholder{color:#b3a98f}
+.memotitle:hover{border-color:#c9bfa8}
+.memotitle:focus{outline:none;background:white;border-color:#1c1913}
+.memotext{font-size:16px;color:#554f46}
+.memo:hover{background:#fff6d8}
+.sidebar .logout{margin-top:auto;display:flex;align-items:center;gap:14px;padding:12px 14px;min-height:0;width:100%;border:0;box-shadow:none;background:none;border-radius:12px;font:700 17px system-ui;color:#8a3b2a}
+.sidebar .logout:hover{background:#ffe3da}
+.sidebar .logout svg{width:24px;height:24px}
+.logout.wide{width:100%;justify-content:center;min-height:50px;margin-bottom:16px;background:#ffd0c3;font-size:16px}

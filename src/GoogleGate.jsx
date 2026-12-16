@@ -15,6 +15,8 @@ const firebaseConfig = {
 const auth = getAuth(initializeApp(firebaseConfig, 'osaka'))
 const provider = new GoogleAuthProvider()
 provider.setCustomParameters({ prompt: 'select_account' })
+// 登出按鈕由頁面自己放（電腦版左下側欄、手機版設定頁）
+window.osakaLogout = async () => { await signOut(auth); (window.top || window).location.reload() }
 const allowed = new Set(['yocool0911@gmail.com', 'yozuwork@gmail.com'])
 
 function Gate({ load }) {
@@ -64,8 +66,6 @@ function Gate({ load }) {
 
   if (Page) return <>
     <Page />
-    <button type="button" style={{position:'fixed', bottom:'calc(74px + env(safe-area-inset-bottom))', right:10, zIndex:1000, border:'1px solid #ddd', borderRadius:20, background:'white', color:'#555', padding:'7px 12px'}}
-      onClick={async () => { await signOut(auth); location.reload() }}>登出</button>
   </>
   return <main style={{position:'fixed', inset:0, display:'grid', placeItems:'center', background:'#fff8f7', color:'#392934', textAlign:'center', fontFamily:'system-ui'}}>
     <section>
