@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/PocketApp-D_W6gpAH.js","assets/preload-helper-8ffsYFHa.js","assets/PocketApp-O1q9HuxB.css"])))=>i.map(i=>d[i]);
-import{n as e,t}from"./preload-helper-8ffsYFHa.js";e(()=>t(()=>import(`./PocketApp-D_W6gpAH.js`),__vite__mapDeps([0,1,2])));
