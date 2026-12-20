@@ -4,13 +4,15 @@ import {exportSave,pickSave,phrasesKey,seenKey,savedWordsKey,notesKey} from '../
 import usj from './data/usj.js'
 import sights from './data/sights.js'
 import shopping from './data/shopping.js'
+import yamato from './data/yamato.js'
 import menu from './data/menu.js'
 import {loadStudy,buildQueue,counts,preview,rate,undo,grades,formatInterval} from './study.js'
 
 export function initPocket(){
 const clone=x=>JSON.parse(JSON.stringify(x))
 // 各專區獨立資料檔；日本菜單的「純平假名／純片假名」為自動篩選的虛擬標籤
-const extra={5:usj,6:sights,7:shopping,9:menu}
+const extra={5:usj,6:sights,7:shopping,9:menu,10:yamato}
+const isCardId=id=>/^[0-9]+$/.test(id)&&!!cards[id]
 const VIRTUAL=['純平假名','純片假名']
 const isVirtualTitle=(id,t)=>String(id)==='9'&&VIRTUAL.includes(t)
 const toHira=t=>t.replace(/[\u30A1-\u30F6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60))
@@ -402,8 +404,8 @@ function render(keep){
  const list=savedFilter?all.filter(l=>sourceOf(l)===savedFilter):all
  const picker=all.length?'<select class="srcfilter" aria-label="依分區篩選"><option value="">全部分區（'+all.length+'）</option>'+srcs.map(t=>'<option value="'+esc(t)+'"'+(t===savedFilter?' selected':'')+'>'+esc(t)+'（'+all.filter(l=>sourceOf(l)===t).length+'）</option>').join('')+'</select>':''
  main.innerHTML=pageHead('已收藏單字')+picker+studyBox(list)+(all.length?'<h2>共 '+list.length+' 張</h2>'+phraseList(list,true):'<p class="empty">還沒有收藏。在任何單字卡按 ☆ 就會收進這裡。</p>')+'<p role="status"></p>'
- }else if(!/^[0-9]$/.test(id)){
- main.innerHTML='<header><b>OSAKA</b><span class="dates">12.21 — 12.25</span></header><div class="titlerow"><h1>大阪 <mark>旅行日語</mark></h1><a class="savedlink" href="#saved">★ 已收藏單字<span>'+loadSaved().length+'</span></a></div><p class="subline"><span>12.21 — 12.25</span>大阪五日旅行・實用日語與行前資訊</p><a class="maplink" href="#map"><span class="mapicon">'+icon('M12 22s7-7.2 7-12.5a7 7 0 0 0-14 0C5 14.8 12 22 12 22ZM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z')+'</span><span class="maptext">站名地圖<small>大阪地鐵・路線・重點站</small></span><span class="mapgo">大阪地鐵 →</span></a><div id="scenes"></div>'+group('交通與住宿',[0,1,2,3],'#ff947f')+group('在大阪玩',[4,9,5,6,7],'#89dbb8')+'<button data-id="8" class="quick">'+icon(cards[8][3])+'回國搭機<span>→</span></button><div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div>'+(window.osakaLogout?'<button class="logout wide" data-logout style="margin:12px 0 0">登出 Google 帳號</button>':'')+'<p role="status"></p></div>'
+ }else if(!isCardId(id)){
+ main.innerHTML='<header><b>OSAKA</b><span class="dates">12.21 — 12.25</span></header><div class="titlerow"><h1>大阪 <mark>旅行日語</mark></h1><a class="savedlink" href="#saved">★ 已收藏單字<span>'+loadSaved().length+'</span></a></div><p class="subline"><span>12.21 — 12.25</span>大阪五日旅行・實用日語與行前資訊</p><a class="maplink" href="#map"><span class="mapicon">'+icon('M12 22s7-7.2 7-12.5a7 7 0 0 0-14 0C5 14.8 12 22 12 22ZM12 12.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z')+'</span><span class="maptext">站名地圖<small>大阪地鐵・路線・重點站</small></span><span class="mapgo">大阪地鐵 →</span></a><div id="scenes"></div>'+group('交通與住宿',[0,1,2,3],'#ff947f')+group('在大阪玩',[4,9,5,6,7,10],'#89dbb8')+'<button data-id="8" class="quick">'+icon(cards[8][3])+'回國搭機<span>→</span></button><div class="savebox"><b>存檔</b><small>收藏車站、自訂單字卡存在這台裝置，可匯出備份或匯入到其他裝置</small><div class="row2"><button data-save="export">⬇ 匯出存檔</button><button data-save="import">⬆ 匯入存檔</button></div>'+(window.osakaLogout?'<button class="logout wide" data-logout style="margin:12px 0 0">登出 Google 帳號</button>':'')+'<p role="status"></p></div>'
  }else{
  const card=cards[id]
  main.innerHTML=pageHead(card[0],'<button data-act="toggle" class="edbtn" aria-pressed="'+editing+'">'+(editing?'✓ 完成':'✎ 編輯')+'</button>')+categoryPage(id,step)+'<p role="status"></p>'
@@ -461,7 +463,7 @@ sidebar.addEventListener('click',e=>{
 })
 function updateTabbar(){
  const id=location.hash.slice(1).split('/')[0]
- const side=id==='map'?'map':id==='study'?'study':['9','saved','notes','settings'].includes(id)?id:/^[0-8]$/.test(id)?'scenes':'home'
+ const side=id==='map'?'map':id==='study'?'study':['9','saved','notes','settings'].includes(id)?id:isCardId(id)?'scenes':'home'
  sidebar.querySelectorAll('a[data-side]').forEach(a=>a.setAttribute('aria-current',a.dataset.side===side?'page':'false'))
  sidebar.querySelector('.badge').textContent=loadSaved().length||''
  tabbar.hidden=id==='map'
